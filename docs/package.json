@@ -14,7 +14,7 @@
     "markdown-it-container": "^4.0.0",
     "vitepress": "^2.0.0-alpha.20",
     "vue": "^3.5.40",
-    "vuetify": "^4.3.1",
+    "vuetify": "^4.4.0",
     "yaml": "^2.9.0"
   }
 }
