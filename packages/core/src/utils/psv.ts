@@ -3,7 +3,7 @@ import { PSVError } from '../PSVError';
 import { ExtendedPosition, PanoData, Point, ResolvableBoolean } from '../model';
 import { getStyleProperty } from './browser';
 import { wrap } from './math';
-import { clone, firstNonNull, isPlainObject } from './misc';
+import { clone, firstNonNull, isNil, isPlainObject } from './misc';
 
 /**
  * Executes a callback with the value of a ResolvableBoolean
@@ -442,6 +442,8 @@ export function checkClosedShadowDom(el: Node) {
  * Merge XMP data with custom panoData, also apply default behaviour when data is missing
  */
 export function mergePanoData(width: number, height: number, newPanoData?: PanoData, xmpPanoData?: PanoData): PanoData {
+    const poseHeading = firstNonNull(newPanoData?.poseHeading, xmpPanoData?.poseHeading);
+
     const panoData: PanoData = {
         isEquirectangular: true,
         fullWidth: firstNonNull(newPanoData?.fullWidth, xmpPanoData?.fullWidth),
@@ -450,10 +452,13 @@ export function mergePanoData(width: number, height: number, newPanoData?: PanoD
         croppedHeight: firstNonNull(newPanoData?.croppedHeight, xmpPanoData?.croppedHeight, height),
         croppedX: firstNonNull(newPanoData?.croppedX, xmpPanoData?.croppedX),
         croppedY: firstNonNull(newPanoData?.croppedY, xmpPanoData?.croppedY),
-        poseHeading: firstNonNull(newPanoData?.poseHeading, xmpPanoData?.poseHeading, 0),
+        poseHeading: firstNonNull(poseHeading, 0),
         posePitch: firstNonNull(newPanoData?.posePitch, xmpPanoData?.posePitch, 0),
         poseRoll: firstNonNull(newPanoData?.poseRoll, xmpPanoData?.poseRoll, 0),
-        initialHeading: xmpPanoData?.initialHeading,
+        // without pose, GPano headings are measured from the left edge of the full panorama
+        initialHeading: isNil(poseHeading) && !isNil(xmpPanoData?.initialHeading)
+            ? (xmpPanoData.initialHeading + 180) % 360
+            : xmpPanoData?.initialHeading,
         initialPitch: xmpPanoData?.initialPitch,
         initialFov: xmpPanoData?.initialFov,
     };
