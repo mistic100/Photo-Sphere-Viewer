@@ -444,6 +444,40 @@ describe('utils:psv:mergePanoData', () => {
         } satisfies PanoData);
     });
 
+    it('should measure initial heading from the left edge when pose heading is missing', () => {
+        assertDeepEqualLenient(mergePanoData(2972, 1633, undefined, {
+            fullWidth: 8662,
+            fullHeight: 4331,
+            croppedWidth: 2972,
+            croppedHeight: 1633,
+            croppedX: 3935,
+            croppedY: 1040,
+            initialHeading: 225,
+            initialPitch: 0,
+        }), {
+            poseHeading: 0,
+            initialHeading: 45,
+            initialPitch: 0,
+        } satisfies Partial<PanoData>);
+    });
+
+    it('should keep initial heading when pose heading is set', () => {
+        assertDeepEqualLenient(mergePanoData(2000, 1000, undefined, {
+            fullWidth: 2000,
+            fullHeight: 1000,
+            croppedWidth: 2000,
+            croppedHeight: 1000,
+            croppedX: 0,
+            croppedY: 0,
+            poseHeading: 0,
+            initialHeading: 45,
+            initialPitch: 0,
+        }), {
+            poseHeading: 0,
+            initialHeading: 45,
+        } satisfies Partial<PanoData>);
+    });
+
     it('should keep XMP data', () => {
         assertDeepEqualLenient(mergePanoData(2000, 500, undefined, {
             fullWidth: 2000,
